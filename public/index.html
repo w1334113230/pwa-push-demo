@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4f46e5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>PWA 推送通知 Demo</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="hero">
+        <div class="hero-brand">
+          <img src="./icons/icon-192.png" alt="PWA Push Icon" class="brand-icon" />
+          <div>
+            <h1>PWA 推送通知 Demo</h1>
+            <p class="subtitle">
+              基于 Service Worker + Web Push API (RFC 8291 <code>aes128gcm</code> &amp; VAPID)
+            </p>
+          </div>
+        </div>
+        <button id="installBtn" class="btn btn-secondary hidden" type="button">
+          安装到桌面 (PWA)
+        </button>
+      </header>
+
+      <section class="grid">
+        <!-- Status Card -->
+        <article class="card">
+          <div class="card-header">
+            <h2>1. 运行状态</h2>
+            <span id="serverSubCount" class="badge badge-neutral">服务端订阅: -</span>
+          </div>
+
+          <dl class="status-list">
+            <div class="status-row">
+              <dt>安全上下文 (HTTPS / localhost)</dt>
+              <dd id="statusSecure" class="pill pill-muted">检测中...</dd>
+            </div>
+            <div class="status-row">
+              <dt>Service Worker</dt>
+              <dd id="statusSW" class="pill pill-muted">检测中...</dd>
+            </div>
+            <div class="status-row">
+              <dt>通知权限 (Notification)</dt>
+              <dd id="statusPermission" class="pill pill-muted">检测中...</dd>
+            </div>
+            <div class="status-row">
+              <dt>Web Push 订阅</dt>
+              <dd id="statusPush" class="pill pill-muted">未订阅</dd>
+            </div>
+          </dl>
+
+          <div class="actions">
+            <button id="subscribeBtn" class="btn btn-primary" type="button">
+              开启通知并订阅 Web Push
+            </button>
+            <button id="unsubscribeBtn" class="btn btn-danger hidden" type="button">
+              取消订阅
+            </button>
+          </div>
+
+          <details id="subscriptionDetails" class="details hidden">
+            <summary>查看当前 PushSubscription 信息</summary>
+            <pre id="subscriptionJson" class="code-box"></pre>
+          </details>
+        </article>
+
+        <!-- Push Trigger Card -->
+        <article class="card">
+          <div class="card-header">
+            <h2>2. 发送测试通知</h2>
+          </div>
+
+          <form id="pushForm" class="form">
+            <label class="field">
+              <span>通知标题</span>
+              <input
+                id="titleInput"
+                type="text"
+                value="你好，PWA 推送！"
+                maxlength="120"
+                required
+              />
+            </label>
+
+            <label class="field">
+              <span>通知内容</span>
+              <textarea id="bodyInput" rows="3" maxlength="500" required>这是一条通过 Service Worker 显示的推送通知，点击可回到应用页面。</textarea>
+            </label>
+
+            <div class="field-row">
+              <label class="field">
+                <span>点击跳转路径</span>
+                <input id="urlInput" type="text" value="./?from=push" />
+              </label>
+
+              <label class="field">
+                <span>延迟发送 (秒)</span>
+                <input id="delayInput" type="number" min="0" max="60" value="0" />
+              </label>
+            </div>
+
+            <div class="actions">
+              <button id="sendServerPushBtn" class="btn btn-primary" type="submit">
+                发送服务端 Web Push
+              </button>
+              <button id="sendLocalBtn" class="btn btn-secondary" type="button">
+                触发本地 SW 通知
+              </button>
+            </div>
+
+            <p class="hint">
+              提示：可将“延迟发送”设为 <strong>3~5 秒</strong>，点击发送后切到其他标签页或最小化浏览器，体验后台系统级推送通知。
+            </p>
+          </form>
+        </article>
+      </section>
+
+      <!-- Event Log Card -->
+      <section class="card">
+        <div class="card-header">
+          <h2>3. 实时事件日志</h2>
+          <button id="clearLogBtn" class="btn btn-ghost" type="button">清空日志</button>
+        </div>
+        <ul id="logList" class="log-list"></ul>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
